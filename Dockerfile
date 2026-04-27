@@ -15,6 +15,13 @@ RUN apt-get update && \
 RUN pip install --no-cache-dir --upgrade pip && \
     YARL_NO_EXTENSIONS=1 pip install --no-cache-dir maigret
 
+# Apply our customizations on top of the upstream Maigret install.
+# The patches/ directory contains scripts that modify Maigret's installed
+# templates in place — keeps us off a fork and self-heals across releases
+# (provided upstream doesn't rename the anchor IDs).
+COPY patches/ /app/patches/
+RUN python3 /app/patches/add_real_name_field.py
+
 # Bind to all interfaces so Railway's edge can route traffic
 ENV FLASK_HOST=0.0.0.0
 ENV PORT=5000
